@@ -997,6 +997,109 @@ def batch(targets, wait_hours=6):
     print("batch finished: %d uploaded, %d failed; see %s" % (done, failed, LOG))
 
 
+# ---------------------------------------------------------------- course playlists
+
+# One playlist with every video and one per category, both in the order of
+# learning-order.txt. YouTube keeps the order videos are added in, so they are
+# added in that order; the playlists are then set to "Date added (oldest)".
+ORDER_FILE = os.path.join(HERE, "learning-order.txt")
+FULL_COURSE = "Design Patterns in Java - Full Course, All Categories"
+
+
+def course_order():
+    """[(project, category playlist name)] in learning order."""
+    out, cat, name = [], None, None
+    for line in open(ORDER_FILE):
+        line = line.strip()
+        if line.startswith("## "):
+            cat, name = line[3:].split(" | ")
+        elif line and not line.startswith("#"):
+            out.append(("%s/%s-pattern" % (cat, line), name))
+    return out
+
+
+def open_playlist_list(page):
+    page.locator("ytcp-video-metadata-playlists ytcp-dropdown-trigger, "
+                 "#playlists-container ytcp-dropdown-trigger").first.click()
+    page.wait_for_function("() => [...document.querySelectorAll('button')].some("
+                           "b => b.textContent.trim() === 'Done' "
+                           "&& b.getBoundingClientRect().width > 0)", timeout=15000)
+    for _ in range(30):                              # the rows fill in after it opens
+        if len(all_ticks(page)) > 1:
+            break
+        time.sleep(0.5)
+    time.sleep(1)
+
+
+def all_ticks(page):
+    """{playlist name: ticked} for every row of the open playlist list."""
+    rows = page.evaluate("""() => [...document.querySelectorAll('[aria-checked]')].map(c => {
+        const row = c.closest('li, label') || c.parentElement;
+        return [(row ? row.innerText : '').trim().split('\\n')[0], c.getAttribute('aria-checked') === 'true']; })""")
+    return {n: t for n, t in rows if n and not n.startswith(("Yes,", "No,"))}
+
+
+def ensure_playlists(page, vid, names):
+    """Put the video in every playlist in `names` and keep every playlist it is
+    already in (from either project on this channel). The ticks are compared
+    before Save and again after a reload; any difference stops the run."""
+    page.goto("https://studio.youtube.com/video/%s/edit" % vid)
+    page.locator("#title-textarea #textbox").first.wait_for(timeout=60000)
+    time.sleep(2)
+    open_playlist_list(page)
+    kept = [n for n, t in all_ticks(page).items() if t]
+    for n in names:
+        if playlist_state(page, n) is None:
+            create_playlist(page, n)
+        st = playlist_state(page, n)
+        if not st["checked"]:
+            page.mouse.click(st["x"], st["y"])
+            time.sleep(1)
+    want = set(kept) | set(names)
+    now = {n for n, t in all_ticks(page).items() if t}
+    if now != want:
+        raise RuntimeError("ticks before Save %s, wanted %s" % (sorted(now), sorted(want)))
+    press_button(page, "Done")
+    if button_box(page, "Save"):
+        press_button(page, "Save")
+        page.wait_for_function("() => ![...document.querySelectorAll('button')].some("
+                               "b => b.textContent.trim() === 'Save' && !b.disabled "
+                               "&& b.getBoundingClientRect().width > 0)", timeout=30000)
+    for _ in range(3):                               # the list can load slowly after a reload
+        page.reload()
+        page.locator("#title-textarea #textbox").first.wait_for(timeout=60000)
+        time.sleep(3)
+        open_playlist_list(page)
+        after = {n for n, t in all_ticks(page).items() if t}
+        press_button(page, "Done")
+        if after == want:
+            return sorted(after)
+    raise RuntimeError("after Save in %s, wanted %s" % (sorted(after), sorted(want)))
+
+
+def course_playlists(targets):
+    reg = load_registry()
+    done_file = os.path.join(HERE, "course-playlists-done.txt")
+    done = set(open(done_file).read().split()) if os.path.exists(done_file) else set()
+    order = [(r, n) for r, n in course_order() if not targets or r in targets]
+    pw, page = attach()
+    for i, (rel, cat_name) in enumerate(order, 1):
+        vid = reg[rel]["id"]
+        if vid in done:
+            continue
+        try:
+            after = ensure_playlists(page, vid, [FULL_COURSE, cat_name])
+        except Exception as e:
+            print("FAILED %s: %s  screenshot: %s" % (rel, str(e).splitlines()[0], shot(page, "failed-" + vid)),
+                  flush=True)
+            pw.stop()
+            sys.exit(1)
+        with open(done_file, "a") as f:
+            f.write(vid + "\n")
+        print("%3d/%d %s -> %s" % (i, len(order), rel, "; ".join(after)), flush=True)
+    pw.stop()
+
+
 def log(line):
     print(line, flush=True)
     with open(LOG, "a") as f:
@@ -1048,6 +1151,8 @@ def main():
         time.sleep(3)
         print("moved:", shot(page, "move-playlist"))
         pw.stop()
+    elif cmd == "course-playlists":                  # full course + one per category, learning order
+        course_playlists(args)
     elif cmd == "state":                             # what the upload window shows
         pw, page = attach()
         print(page.evaluate("""() => ({
