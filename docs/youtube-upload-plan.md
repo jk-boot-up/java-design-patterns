@@ -21,8 +21,7 @@ nothing is uploaded until the channel owner does it.
 4. **Details page**:
    - paste the title and description;
    - **Thumbnail**: Upload file, then choose the project's `docs/thumbnail.png`;
-   - **Playlists**: the playlist for the project's category (see the table below); if it
-     does not exist yet, create it there with New playlist, Public;
+   - **Playlists**: *Design Patterns in Java - Full Course, All Categories* (see Playlist below);
    - **Audience**: select **"No, it's not made for kids"**;
    - **Paid promotion** (under Show more): select **"No, my video doesn't include paid promotion"**;
    - **Altered content** (under Show more): select **No**. The narration is a synthetic
@@ -42,31 +41,12 @@ nothing is uploaded until the channel owner does it.
    processing has finished, because code slides are unreadable at lower quality.
 9. **Repeat per project**, a few at a time, in learning order for the playlist.
 
-## Playlists by category
+## Playlist
 
-Each category has **two** playlists, so plain-Java and framework videos are never mixed: each
-playlist is the name below plus a suffix: **" - Without Frameworks"** for the plain-Java videos,
-**" - With Frameworks"** for the framework versions (a slug that extends a plain one, such as
-`retry-with-resilience4j`). For example *Structural Design Patterns in Java - Without
-Frameworks* and *Structural Design Patterns in Java - With Frameworks*. The
-uploader picks the right one and creates it on first use.
-
-| Category folder | Playlist | Status |
-| --- | --- | --- |
-| `micro-services-design-patterns` | Micro Services Design Patterns | exists |
-| `behavioural` | Behavioral Design Patterns in Java | exists |
-| `architectural-design-patterns` | Architectural Design Patterns in Java | create on first upload |
-| `concurrency-design-patterns` | Concurrency Design Patterns in Java | create on first upload |
-| `creational` | Creational Design Patterns in Java | create on first upload |
-| `domain-driven-design-patterns` | Domain-Driven Design Patterns in Java | create on first upload |
-| `enterprise-design-patterns` | Enterprise Design Patterns in Java | create on first upload |
-| `foundational-design-patterns` | Foundational Design Patterns in Java | create on first upload |
-| `functional-design-patterns` | Functional Design Patterns in Java | create on first upload |
-| `messaging-integration-patterns` | Messaging and Integration Patterns in Java | create on first upload |
-| `platform-design-patterns` | Platform Design Patterns in Java | create on first upload |
-| `security-design-patterns` | Security Design Patterns in Java | create on first upload |
-| `structural` | Structural Design Patterns in Java | create on first upload |
-| `testing-design-patterns` | Testing Design Patterns in Java | create on first upload |
+The channel keeps **one** playlist, *Design Patterns in Java - Full Course, All Categories*,
+with every video in learning order (`tools/ytupload/learning-order.txt`; details in
+`docs/youtube-upload-spec.md`, section 3a). Its ordering is Manual: a new upload lands at the
+end and is moved to its place. The uploader puts every video there and creates no other playlist.
 
 ## Rollout: every project to YouTube
 
@@ -128,15 +108,15 @@ chapters from the amy-slow `.srt` at upload time, so uploads are not affected.
 - **14 October:** `retry-pattern` was uploaded. `backpressure-with-reactor-pattern` (`_aTqu5e_6oE`) and `valet-key-pattern` (`oJ53K32YMnQ`) turned out to be Public already (premiered 6 and 7 October, thumbnails in place); only the registry still called them drafts, so it was corrected. `ytupload.finish_draft()` and `resume()` now find a draft with `draft_row()`: Studio's Filter box first asks for a property (Title), and a row has to match the title whole, because "Valet Key" is also the start of "Valet Key with Amazon S3 Presigned URLs".
 - **14 October, with the owner's go-ahead:** the broken drafts of `write-through-cache-pattern` and `clean-architecture-with-spring-pattern` were deleted forever and both were uploaded fresh (`v4DNzP75bss`, `8wgBTD3dx_c`).
 - **Studio clean-up (14 October, by the owner):** the 9 stray drafts and the 6 old or duplicate playlists were deleted by hand. The channel has 272 Public videos and 27 playlists, each video in exactly its own playlist. Four playlists still list 7 "[Deleted video]" entries in Studio (Micro Services - Without Frameworks 4, Micro Services - With Frameworks 1, Behavioral - Without Frameworks 1, Architectural - With Frameworks 1); YouTube hides them from viewers, so only Studio's counts are affected.
-- **Playlist registry:** `gradle-java/youtube-playlists.json` holds each category's two playlist IDs; with `youtube-links.json` it feeds `youtube-index.md/.html` at the repository root (every playlist and every video), written by `gradle-java/docs/make_index.py`. A new playlist must be added there.
+- **Playlist registry:** `gradle-java/youtube-playlist.json` holds the one playlist's ID; with `youtube-links.json` and `learning-order.txt` it feeds `youtube-index.md/.html` at the repository root, written by `gradle-java/docs/make_index.py`.
+- **One playlist (27 December 2026):** at the owner's request every other playlist (the per-category "Without/With Frameworks" ones and the per-category "Complete Course" ones) was deleted, and the full-course playlist was set to Manual order with the foundational patterns moved to the front.
 
 **Where it stands:** all 272 videos have been rebuilt with the new outro ("If you found this
 useful, a like really helps other people discover it. Kindly subscribe to the channel. It helps
 the channel grow and bring you more content. Thanks for watching!") in the amy-slow voice.
 188 are Public on YouTube with their thumbnails; the rest are being uploaded. The 108
 videos published before 4 October were deleted by the channel owner and are being re-uploaded
-from the rebuilt files. Each category has two playlists, "... - Without Frameworks" and
-"... - With Frameworks".
+from the rebuilt files. Every video is in the one full-course playlist, in learning order.
 
 **How the uploads run:** `tools/ytupload/stream.py` uploads one video at a time, and only after
 `tools/ytupload/verify.py` passes it. The checks: amy-slow voice, fresh build, new outro in the

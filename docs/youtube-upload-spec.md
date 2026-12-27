@@ -49,36 +49,21 @@ git; they are uploaded from the local build only.
 | Video language | English, set **before** adding subtitles, or the subtitle option may not appear |
 | Subtitles | Video elements → Add subtitles → Upload file → With timing → the matching `.srt` |
 | Thumbnail | Details → Thumbnail → Upload file → the project's `docs/thumbnail.png` (needs a verified channel) |
-| Playlist | the playlist for the project's category (section 3a: plain or with Frameworks), in learning order |
+| Playlist | the channel's one playlist, *Design Patterns in Java - Full Course, All Categories* (section 3a), moved to its place in learning order |
 | End screen and cards | End screen to whichever video is already published; a card to the playlist. Never announce "next pattern" |
 
-## 3a. Two playlists per category: plain and framework
+## 3a. One playlist for every video
 
-Each video goes into the playlist for its project's category folder under `gradle-java/`.
-Two playlists already exist on the channel; the others are created, with the names below, when
-the first video of that category is uploaded. Plain-Java and framework videos are never mixed:
-each playlist is the name below plus " - Without Frameworks" for plain-Java videos or
-" - With Frameworks" for framework versions (a slug that extends a plain one, for example
-`circuit-breaker-with-resilience4j-pattern`), e.g. *Micro Services Design Patterns - With
-Frameworks*.
-Playlists are Public.
-
-| Category folder | Playlist | Status |
-| --- | --- | --- |
-| `micro-services-design-patterns` | Micro Services Design Patterns | exists |
-| `behavioural` | Behavioral Design Patterns in Java | exists |
-| `architectural-design-patterns` | Architectural Design Patterns in Java | create on first upload |
-| `concurrency-design-patterns` | Concurrency Design Patterns in Java | create on first upload |
-| `creational` | Creational Design Patterns in Java | create on first upload |
-| `domain-driven-design-patterns` | Domain-Driven Design Patterns in Java | create on first upload |
-| `enterprise-design-patterns` | Enterprise Design Patterns in Java | create on first upload |
-| `foundational-design-patterns` | Foundational Design Patterns in Java | create on first upload |
-| `functional-design-patterns` | Functional Design Patterns in Java | create on first upload |
-| `messaging-integration-patterns` | Messaging and Integration Patterns in Java | create on first upload |
-| `platform-design-patterns` | Platform Design Patterns in Java | create on first upload |
-| `security-design-patterns` | Security Design Patterns in Java | create on first upload |
-| `structural` | Structural Design Patterns in Java | create on first upload |
-| `testing-design-patterns` | Testing Design Patterns in Java | create on first upload |
+The channel has exactly one playlist, *Design Patterns in Java - Full Course, All Categories*
+(ID in `gradle-java/youtube-playlist.json`), Public, with every video in the order of
+`tools/ytupload/learning-order.txt`: foundational patterns first, then creational, structural,
+behavioral, functional, testing, concurrency, enterprise, domain-driven design, architectural,
+messaging, microservices, platform and security; inside a category the simpler and prerequisite
+patterns first, and a framework version straight after its plain one. The playlist's ordering is
+**Manual**, so a new upload lands at the end: add its line to `learning-order.txt` and move the
+video to the same place in the playlist (youtube.com playlist page, the video's menu, "Move to
+top" or "Move to bottom", or a drag). No other playlists are created; the earlier per-category
+playlists were deleted on 27 December 2026.
 
 ## 4. Ways to upload
 

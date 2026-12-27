@@ -1,52 +1,9 @@
-# Learning order for the full-course and per-category playlists (ytupload.sh course-playlists).
-# Categories go from single objects to whole systems; inside a category, simple and
+# Learning order for the channel's one playlist (ytupload.sh course-playlists) and youtube-index.md.
+# Categories go from basic building blocks (foundational first) to whole systems; inside a category, simple and
 # prerequisite patterns come first, and a framework version straight after its plain one.
-# One project per line (folder under gradle-java/, without "-pattern"); "## <category folder> | <playlist name>" starts a category.
+# One project per line (folder under gradle-java/, without "-pattern"); "## <category folder> | <category name>" starts a category.
 
-## creational | Creational Design Patterns in Java - Complete Course
-simple-factory
-static-factory
-factory-method
-abstract-factory
-builder
-prototype
-prototype-with-spring
-singleton
-singleton-with-spring
-
-## structural | Structural Design Patterns in Java - Complete Course
-adapter
-facade
-decorator
-proxy
-proxy-with-spring
-composite
-bridge
-flyweight
-
-## behavioural | Behavioral Design Patterns in Java - Complete Course
-strategy
-strategy-with-spring
-template-method
-template-method-with-spring
-observer
-observer-with-spring
-command
-chain-of-responsibility
-chain-of-responsibility-with-spring
-iterator
-state
-table-driven-state-machine
-mediator
-memento
-visitor
-acyclic-visitor
-interpreter
-interpreter-with-spel
-servant
-blackboard
-
-## foundational-design-patterns | Foundational Design Patterns in Java - Complete Course
+## foundational-design-patterns | Foundational Design Patterns in Java
 delegation
 callback
 immutable-object
@@ -69,14 +26,57 @@ service-locator-with-consul
 dependency-injection
 dependency-injection-with-spring
 
-## functional-design-patterns | Functional Design Patterns in Java - Complete Course
+## creational | Creational Design Patterns in Java
+simple-factory
+static-factory
+factory-method
+abstract-factory
+builder
+prototype
+prototype-with-spring
+singleton
+singleton-with-spring
+
+## structural | Structural Design Patterns in Java
+adapter
+facade
+decorator
+proxy
+proxy-with-spring
+composite
+bridge
+flyweight
+
+## behavioural | Behavioral Design Patterns in Java
+strategy
+strategy-with-spring
+template-method
+template-method-with-spring
+observer
+observer-with-spring
+command
+chain-of-responsibility
+chain-of-responsibility-with-spring
+iterator
+state
+table-driven-state-machine
+mediator
+memento
+visitor
+acyclic-visitor
+interpreter
+interpreter-with-spel
+servant
+blackboard
+
+## functional-design-patterns | Functional Design Patterns in Java
 higher-order-functions
 currying
 lenses
 railway-oriented
 railway-oriented-with-vavr
 
-## testing-design-patterns | Testing Design Patterns in Java - Complete Course
+## testing-design-patterns | Testing Design Patterns in Java
 test-double
 object-mother
 page-object
@@ -84,7 +84,7 @@ page-object-with-selenium
 contract-stub
 contract-stub-with-wiremock
 
-## concurrency-design-patterns | Concurrency Design Patterns in Java - Complete Course
+## concurrency-design-patterns | Concurrency Design Patterns in Java
 monitor-object
 guarded-suspension
 balking
@@ -110,7 +110,7 @@ reactor
 reactor-with-netty
 proactor
 
-## enterprise-design-patterns | Enterprise Design Patterns in Java - Complete Course
+## enterprise-design-patterns | Enterprise Design Patterns in Java
 transaction-script
 service-layer
 money
@@ -142,7 +142,7 @@ page-controller
 page-controller-with-spring-mvc
 front-controller
 
-## domain-driven-design-patterns | Domain-Driven Design Patterns in Java - Complete Course
+## domain-driven-design-patterns | Domain-Driven Design Patterns in Java
 value-object
 entity
 aggregate
@@ -153,7 +153,7 @@ bounded-context
 context-map
 anti-corruption-layer
 
-## architectural-design-patterns | Architectural Design Patterns in Java - Complete Course
+## architectural-design-patterns | Architectural Design Patterns in Java
 layered-architecture
 layered-architecture-with-spring-boot
 mvc
@@ -177,7 +177,7 @@ serverless-with-localstack
 micro-frontends
 cell-based
 
-## messaging-integration-patterns | Messaging and Integration Patterns in Java - Complete Course
+## messaging-integration-patterns | Messaging and Integration Patterns in Java
 message-channel
 message-channel-with-rabbitmq
 polling-consumer
@@ -210,7 +210,7 @@ routing-slip-with-camel
 process-manager
 process-manager-with-camel
 
-## micro-services-design-patterns | Microservices Design Patterns in Java - Complete Course
+## micro-services-design-patterns | Microservices Design Patterns in Java
 database-per-service
 database-per-service-with-containers
 api-gateway
@@ -270,7 +270,7 @@ sharding-with-postgresql
 leader-election
 leader-election-with-kubernetes
 
-## platform-design-patterns | Platform Design Patterns in Java - Complete Course
+## platform-design-patterns | Platform Design Patterns in Java
 externalised-configuration
 externalised-configuration-with-spring-cloud-config
 feature-toggle
@@ -292,7 +292,7 @@ consumer-driven-contract-with-pact
 event-sourcing
 event-sourcing-with-eventstoredb
 
-## security-design-patterns | Security Design Patterns in Java - Complete Course
+## security-design-patterns | Security Design Patterns in Java
 input-validation
 authorization-policy
 authorization-policy-with-spring-security

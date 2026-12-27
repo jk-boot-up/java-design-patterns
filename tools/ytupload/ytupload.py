@@ -32,10 +32,8 @@ PORT = 9222
 PROFILE = os.path.expanduser("~/.ytupload-chrome")
 SHOTS = os.path.join(PROFILE, "screenshots")
 
-# One playlist per category folder (docs/youtube-upload-spec.md, section 3a) for the
-# plain-Java videos and a second for the framework ones: the names below plus one of these.
-PLAIN_SUFFIX = " - Without Frameworks"
-FRAMEWORK_SUFFIX = " - With Frameworks"
+# The category folders that hold videos, with their display names. Every video goes
+# into the channel's one playlist (FULL_COURSE, below), whatever its category.
 PLAYLISTS = {
     "micro-services-design-patterns": "Micro Services Design Patterns",
     "behavioural": "Behavioral Design Patterns in Java",
@@ -122,9 +120,9 @@ def is_framework(category, slug):
 
 
 def playlist(category, slug):
-    """Plain-Java and framework videos go to separate playlists, never mixed."""
-    name = PLAYLISTS[category]
-    return name + (FRAMEWORK_SUFFIX if is_framework(category, slug) else PLAIN_SUFFIX)
+    """The channel keeps one playlist for every video, in learning order (learning-order.txt).
+    A new upload lands at its end; move it to its place with "Move to top/bottom" or a drag."""
+    return FULL_COURSE
 
 
 # ---------------------------------------------------------------- the browser
@@ -999,9 +997,9 @@ def batch(targets, wait_hours=6):
 
 # ---------------------------------------------------------------- course playlists
 
-# One playlist with every video and one per category, both in the order of
-# learning-order.txt. YouTube keeps the order videos are added in, so they are
-# added in that order; the playlists are then set to "Date added (oldest)".
+# The channel's one playlist, with every video in the order of learning-order.txt.
+# Its ordering is Manual: YouTube keeps the order videos are added in, and a video
+# added later is moved to its place by hand.
 ORDER_FILE = os.path.join(HERE, "learning-order.txt")
 FULL_COURSE = "Design Patterns in Java - Full Course, All Categories"
 
@@ -1088,7 +1086,7 @@ def course_playlists(targets):
         if vid in done:
             continue
         try:
-            after = ensure_playlists(page, vid, [FULL_COURSE, cat_name])
+            after = ensure_playlists(page, vid, [FULL_COURSE])
         except Exception as e:
             print("FAILED %s: %s  screenshot: %s" % (rel, str(e).splitlines()[0], shot(page, "failed-" + vid)),
                   flush=True)
@@ -1151,7 +1149,7 @@ def main():
         time.sleep(3)
         print("moved:", shot(page, "move-playlist"))
         pw.stop()
-    elif cmd == "course-playlists":                  # full course + one per category, learning order
+    elif cmd == "course-playlists":                  # every video into the one playlist, learning order
         course_playlists(args)
     elif cmd == "state":                             # what the upload window shows
         pw, page = attach()

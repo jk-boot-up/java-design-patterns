@@ -13,8 +13,8 @@ Produces, at the repository root:
   gradle-java/index.md / .html  the same index, with links relative to gradle-java/
   gradle-java/youtube.md / .html
                                 every project's YouTube video, from gradle-java/youtube-links.json
-  youtube-index.md / .html      the channel, every playlist and every video in it, from
-                                youtube-links.json and gradle-java/youtube-playlists.json
+  youtube-index.md / .html      the channel, its one playlist in learning order and every video,
+                                from youtube-links.json, youtube-playlist.json and learning-order.txt
   docs/design-patterns-catalog.md
                                 the patterns this course means to cover, marked
                                 covered, planned (being built) or pending
@@ -151,34 +151,30 @@ def youtube():
     return json.load(open(REGISTRY_FILE)) if os.path.exists(REGISTRY_FILE) else {}
 
 
-#: category -> {"plain" | "framework": {"title": playlist name, "id": playlist ID}}
-PLAYLISTS_FILE = os.path.join(GRADLE, "youtube-playlists.json")
+#: the channel's one playlist: {"title": ..., "id": ...}; every video, in learning order
+PLAYLIST_FILE = os.path.join(GRADLE, "youtube-playlist.json")
 CHANNEL_URL = "https://www.youtube.com/channel/UCc6PxT_gmoPZj_r1q1mwx7Q"
-
-
-COURSE_FILE = os.path.join(GRADLE, "youtube-course-playlists.json")
 ORDER_FILE = os.path.join(BASE, "tools", "ytupload", "learning-order.txt")
 
 
-def course_counts():
-    """{course playlist title: number of videos} from the learning-order file."""
-    counts, name, total = {}, None, 0
+def learning_order():
+    """[(project path relative to gradle-java/, category title)] from the learning-order file."""
+    out, cat, title = [], None, None
     if not os.path.exists(ORDER_FILE):
-        return counts
+        return out
     for line in open(ORDER_FILE):
         line = line.strip()
         if line.startswith("## "):
-            name = line[3:].split(" | ")[1]
+            cat, title = line[3:].split(" | ")
+            title = title.replace(" - Complete Course", "")
         elif line and not line.startswith("#"):
-            counts[name] = counts.get(name, 0) + 1
-            total += 1
-    counts["Design Patterns in Java - Full Course, All Categories"] = total
-    return counts
+            out.append(("%s/%s-pattern" % (cat, line), title))
+    return out
 
 
-def playlists():
+def playlist():
     import json
-    return json.load(open(PLAYLISTS_FILE)) if os.path.exists(PLAYLISTS_FILE) else {}
+    return json.load(open(PLAYLIST_FILE)) if os.path.exists(PLAYLIST_FILE) else None
 
 
 def video_url(pdir):
@@ -419,7 +415,7 @@ def index_markdown(found, html_page=False):
            "**Everything in one document:** [index-all](%s). "
            "What is covered and what is still to come: "
            "[docs/design-patterns-catalog.md](%s). Every video: [YouTube links](%s). "
-           "Every video and playlist: [YouTube index](%s)."
+           "Every video and the playlist: [YouTube index](%s)."
            % (rel(os.path.join(REPO, "index-all" + (".html" if html_page else ".md"))),
               rel(os.path.join(REPO, "docs", "design-patterns-catalog.md")),
               rel(os.path.join(GRADLE, "youtube" + (".html" if html_page else ".md"))),
@@ -545,68 +541,57 @@ def youtube_markdown(found, html_page=False):
 
 
 def youtube_index_markdown(found, html_page=False):
-    """The channel, every playlist and every video in it, by category."""
+    """The channel, its one playlist in learning order, and every video by category."""
     order = [c[0] for c in CAT.CATEGORIES]
     cats = sorted(found, key=lambda c: order.index(c) if c in order else len(order))
     names = {c[0]: c[1] for c in CAT.CATEGORIES}
-    reg, pls, parts = youtube(), playlists(), split(found)
+    reg, pl, parts = youtube(), playlist(), split(found)
     ext = ".html" if html_page else ".md"
-    kinds = (("plain", "Without frameworks"), ("framework", "With frameworks"))
+    kinds = ("Without frameworks", "With frameworks")
 
     def videos(rows):
         return [(reg[os.path.relpath(r[3], GRADLE)], r) for r in rows
                 if os.path.relpath(r[3], GRADLE) in reg]
 
-    def playlist_link(c, kind):
-        p = pls.get(c, {}).get(kind)
-        return "[%s](https://www.youtube.com/playlist?list=%s)" % (p["title"], p["id"]) if p else ""
-
+    link = "[%s](https://www.youtube.com/playlist?list=%s)" % (pl["title"], pl["id"]) if pl else "not created yet"
     nvid = sum(len(videos(rows)) for rows in found.values())
-    npl = sum(len(v) for v in pls.values())
     out = ["# Design Patterns in Java — YouTube Index", "",
-           "Every video and every playlist on the [Design Patterns in Java YouTube channel](%s): "
-           "**%d videos in %d playlists**. Each category has two playlists, one for the plain-Java "
-           "videos (without frameworks) and one for the framework and real-infrastructure versions "
-           "(with frameworks)." % (CHANNEL_URL, nvid, npl), "",
-           "Generated by `gradle-java/docs/make_index.py` from `gradle-java/youtube-links.json` and "
-           "`gradle-java/youtube-playlists.json` — do not edit by hand. The project index: "
-           "[index](index%s)." % ext, "",
-           "## Course playlists", "",
-           "Every video in learning order, from single objects to whole systems, a framework version "
-           "straight after its plain one: one playlist for everything and one per category. The order is "
-           "`tools/ytupload/learning-order.txt`; the playlists are in `gradle-java/youtube-course-playlists.json`.", "",
-           "| Playlist | Videos |", "| --- | ---: |"]
-    course = json.load(open(COURSE_FILE)) if os.path.exists(COURSE_FILE) else []
-    counts = course_counts()
-    for p in course:
-        out.append("| [%s](https://www.youtube.com/playlist?list=%s) | %d |" % (p["title"], p["id"], counts.get(p["title"], 0)))
+           "Every video on the [Design Patterns in Java YouTube channel](%s): **%d videos in one "
+           "playlist**, %s." % (CHANNEL_URL, nvid, link), "",
+           "Generated by `gradle-java/docs/make_index.py` from `gradle-java/youtube-links.json`, "
+           "`gradle-java/youtube-playlist.json` and `tools/ytupload/learning-order.txt` — do not edit "
+           "by hand. The project index: [index](index%s)." % ext, "",
+           "## The playlist, in learning order", "",
+           "The playlist runs from the basic building blocks to whole systems: foundational patterns "
+           "first (delegation, callback, immutable object, dependency injection), then the Gang of Four "
+           "creational, structural and behavioral patterns, then functional, testing, concurrency, "
+           "enterprise, domain-driven design, architecture, messaging, microservices, platform and "
+           "security. Inside each category the simpler and prerequisite patterns come first, and a "
+           "framework version comes straight after its plain one.", "",
+           "| # | Category | Video | Project |", "| ---: | --- | --- | --- |"]
+    for i, (relp, title) in enumerate(learning_order(), 1):
+        e = reg.get(relp)
+        video = "[%s](https://youtu.be/%s)" % (e["title"].replace("|", "\\|"), e["id"]) if e else "not yet uploaded"
+        out.append("| %d | %s | %s | [%s](%s) |" % (i, title.replace(" in Java", ""), video,
+                   relp.split("/")[-1], rel(os.path.join(GRADLE, relp, "README" + ext))))
     out += ["", "## Without frameworks and with frameworks", "",
-            "| | Videos | Playlists |", "| --- | ---: | ---: |"]
-    for i, (kind, label) in enumerate(kinds):
-        out.append("| %s | %d | %d |" % (label, sum(len(videos(parts[c][i])) for c in cats),
-                                         sum(1 for c in cats if kind in pls.get(c, {}))))
-    out += ["| **Total** | **%d** | **%d** |" % (nvid, npl), "",
+            "| | Videos |", "| --- | ---: |"]
+    for i, label in enumerate(kinds):
+        out.append("| %s | %d |" % (label, sum(len(videos(parts[c][i])) for c in cats)))
+    out += ["| **Total** | **%d** |" % nvid, "",
             "| Category | Without frameworks | With frameworks | Total |",
             "| --- | ---: | ---: | ---: |"]
     for c in cats:
         a, b = len(videos(parts[c][0])), len(videos(parts[c][1]))
         out.append("| [%s](#%s) | %d | %d | %d |" % (names.get(c, c), anchor(names.get(c, c)), a, b, a + b))
     out += [""] + gof_section(found, html_page, only=set(reg))
-    out += ["", "## Playlists", "",
-            "| Category | Playlist | Videos |", "| --- | --- | ---: |"]
-    for c in cats:
-        for i, (kind, _) in enumerate(kinds):
-            n = len(videos(parts[c][i]))
-            if n:
-                out.append("| [%s](#%s) | %s | %d |" % (names.get(c, c), anchor(names.get(c, c)),
-                                                       playlist_link(c, kind), n))
     for c in cats:
         out += ["", "## %s" % names.get(c, c)]
-        for i, (kind, label) in enumerate(kinds):
+        for i, label in enumerate(kinds):
             vids = sorted(videos(parts[c][i]), key=lambda v: v[1][1].lower())
             if not vids:
                 continue
-            out += ["", "**%s** — playlist: %s" % (label, playlist_link(c, kind) or "none yet"), "",
+            out += ["", "**%s**" % label, "",
                     "| Pattern | Video on YouTube | Project |", "| --- | --- | --- |"]
             for e, (slug, t, _, pdir) in vids:
                 out.append("| %s | [%s](https://youtu.be/%s) | [%s](%s) |"
