@@ -7,6 +7,9 @@ beyond them, each with a plain-Java version and, where it helps, a framework
 version. The substance of this repository
 is [`gradle-java/`](gradle-java) — a worked course.
 
+**The website: <https://jk-boot-up.github.io/java-design-patterns/>**, with a card and an animation for every project.
+Its front page is made by `gradle-java/docs/make_index.py`, together with the other indexes.
+
 ## Start here
 
 **[`gradle-java/README.md`](gradle-java/README.md)** is the front door. The

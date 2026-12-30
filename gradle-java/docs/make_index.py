@@ -4,7 +4,9 @@
     python3 gradle-java/docs/make_index.py
 
 Produces, at the repository root:
-  index.md / index.html         every project, grouped by category, with links
+  index.md                      every project, grouped by category, with links
+  index.html                    the front page of the website, with a card for every project,
+                                made by tools/sitekit/site.py
   index-all.md / .html          everything in one document: counts, every project with its
                                 kind, tool, twin, summary and every document link, and the
                                 catalogue status
@@ -618,11 +620,19 @@ def _ids(body):
                                                      m.group(2), m.group(1)), body)
 
 
+def site_page():
+    """The front page of the website, index.html, is made by tools/sitekit from the same projects."""
+    import sys
+    spec = importlib.util.spec_from_file_location("site_page", os.path.join(REPO, "tools", "sitekit", "site.py"))
+    site = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(site)
+    site.write(sys.modules[__name__])
+
+
 def main():
     found = projects()
     open(os.path.join(REPO, "index.md"), "w").write(index_markdown(found))
-    open(os.path.join(REPO, "index.html"), "w").write(
-        to_html(index_markdown(found, html_page=True), "Design Patterns in Java — Index"))
+    site_page()
     open(os.path.join(REPO, "index-all.md"), "w").write(complete_markdown(found))
     open(os.path.join(REPO, "index-all.html"), "w").write(
         to_html(complete_markdown(found, html_page=True), "Design Patterns in Java — Complete Index"))
