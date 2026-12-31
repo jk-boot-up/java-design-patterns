@@ -99,6 +99,10 @@ The audience must be able to follow with **no screen at all**.
   - a short glow on whatever just changed, console lines that slide in, and an
     **All steps** list for revisiting any step;
   - no sideways scrolling at phone width, and no motion when the viewer asks for less.
+- **One player bar, the same on all websites** (`https://jk-boot-up.github.io/player/player.js`), stays at the bottom: Back, Play, Next, a line to move along, the list of steps and the sound.
+  Everything else is in its Settings. The page keeps its own buttons for when it is opened without the internet.
+- **Amy speaks by default.** Her recordings are in the repository `java-design-patterns-voices`; `tools/videokit/videokit.sh publish
+  ../java-design-patterns-voices` adds new ones. A text without a recording is read by Amy inside the browser.
 - Every animation has a **Narration on/off** toggle (remembered per browser) and a
   **Play / Pause / Resume step** button for the narration of the step on screen. The page's
   own Step / Play / Reset buttons still drive the steps.

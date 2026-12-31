@@ -814,22 +814,39 @@ setAudio(false);
 reset();
 </script>
 <!-- videokit:narration -->
+<script src="https://jk-boot-up.github.io/voice/amy.js"></script>
+<script src="https://jk-boot-up.github.io/player/player.js"></script>
 <script>
-/* videokit narration player: a Narration on/off switch and a play/pause
+/* videokit narration player: an Audio on/off switch and a play/pause
    button for the current step. It watches the page's own narration text,
-   works out which step is showing, and plays audio/step-N.m4a beside the
-   page (rendered by tools/videokit; not embedded, so the page stays small).
-   If the page already plays its own clips, only the pause button is added. */
+   works out which step is showing, and plays the recording of Amy: on a website
+   from the shared voices site, on your own computer from audio/step-N.m4a
+   beside the page. Without a recording she reads the step inside the browser
+   (amy.js, loaded before this script). The list beside the switch also has the
+   computer's own voices.
+   A page that had an audio button of its own gets this one instead. */
 (function () {
   "use strict";
   var STEPS = ["The online store takes money in four places. Checkout charges while a customer watches a spinner. Refunds gives money back when the coffee maker comes back in the post. Subscription billing runs at two in the morning against thousands of saved cards. Marketplace payouts pays the independent sellers every Friday. Four teams, four repositories, four release days \u2014 and one payment provider at the other end of all four.", "None of those teams wanted to become an expert on a payment provider's network behaviour, but every one of them had to answer the same four questions before going live. How many times to retry. When to give up altogether. Which transport security profile to present. What to count and what to call the counters. Four questions, four services, sixteen answers \u2014 and not one of those sixteen is about checkout, refunds, subscriptions or payouts. They would be identical if the shop sold bicycles.", "Retrying ten milliseconds after a failure does not help anybody, the letter says. The failure has not had time to clear, and all you have done is spend capacity the provider then has to ration. From now on: at most three attempts per payment, and wait properly between them. The shop's platform engineer agrees, and does the obvious thing.", "Checkout, two lines, a pull request, a review, shipped. Then refunds. Then marketplace payouts. Three pull requests, three reviews, three releases, one afternoon, and everybody goes home. Now look at the fourth row. Subscription billing was not updated \u2014 not through carelessness and not through anybody being wrong. It runs overnight, so nobody was watching it that week. It is owned by a team who were not in the meeting. It lives in its own repository and had no open work that sprint. There was no fourth place to look unless you already knew there was a fourth place to look.", "The provider has one of its wobbles: three hundred milliseconds of declining everything, and then it is fine again. The contract allows the shop twelve attempts across the whole merchant account during an event like this \u2014 three per payment, four services that take payments. Subscription billing is already running, because it is always running at two in the morning, so it reaches the wobble first. On the old policy it makes six attempts. It succeeds. Its dashboards are green.", "Marketplace payouts arrives fourth. It makes one attempt, and the answer is not a decline \u2014 it is a refusal, because the account's twelve attempts are gone. The sellers do not get their money. There is nothing wrong with the marketplace payouts service. It was updated in March. It did exactly what the provider asked. It happened to arrive fourth. The code that misbehaved and the code that suffered are in different repositories, owned by different people, in different rooms \u2014 and on Monday morning somebody opens an incident about the service whose every line is correct.", "The four decisions are not decisions about the shop's business. They are decisions about how anything on this network talks to that supplier, and they ended up inside four services only because that is where the code that makes the call lives. So move them out \u2014 not into a library compiled into the service, but into a separate process running beside it on the same machine. The service sends its payment to localhost and knows nothing else. The proxy is the only thing that leaves the machine.", "All four proxies read the same configuration object \u2014 not four equal copies of it, the same one. The test says so with assertSame rather than assertEquals, because four equal copies would be March all over again with better manners. Now run the same night. The gateway still wobbles for three hundred milliseconds. Nothing about the network improved. But every service makes three attempts, twelve of twelve are spent, and nobody is refused. The policy was not applied four times and missed once. It was stated once.", "Read all three rows of this table or none of them. The copies fall from sixteen to four, and the places to edit a policy fall from four to one \u2014 those are why you would do this. The third row is why it is not free. Four proxies is four more processes wanting memory, a version number, a restart when they are patched, and a line in somebody's runbook. The first row is the one that scales, though: add a fifth service that takes payments and the copies go from sixteen to twenty the old way. Beside the services, it is still four.", "A healthy gateway, a healthy service, a healthy network \u2014 and the proxy beside checkout fails to start after a patch. Connection refused to localhost. The number to look at is the next one: attempts that reached the gateway, zero. The request never left the machine, and the service has no retry code left to fall back on, because we deleted it on purpose. You added a dependency to every single call in order to make those calls more reliable. That trade is usually worth it, because a proxy on the same machine with no business logic in it fails far less often than the internet does. But it is a trade, and when it goes wrong it goes wrong for every call the service makes rather than for one of them.", "The same payment, the same policy, the same wobble, measured both ways. Retry code inside the service: three attempts, six hundred milliseconds. Retry code in a proxy next door: three attempts, six hundred and three. Three milliseconds, which is one millisecond per attempt for crossing to a neighbouring process and back. On a payment that already takes six hundred, that is nothing. On an internal call that takes two milliseconds it is a fifty per cent increase \u2014 and in a system where every service talks through a proxy, every hop between two services is paid twice, once leaving one and once entering the next. That is the arithmetic that decides whether a service mesh belongs in your system, and it is arithmetic, not taste.", "Everything you have just watched happened inside one Java program, and in one program a proxy that a service talks through is an object wrapping another object \u2014 which is the Decorator pattern, from earlier in this course. The code is not new. What makes this a different pattern is not the code, it is where the code runs. A decorator is compiled into your jar, is written in your language, and changes when your service is rebuilt. A sidecar is its own process, may be written in a language nobody on your team knows, and changes when somebody restarts it. So the question is never wrapper or no wrapper. It is: does this concern need to change without rebuilding the service, or apply to a service written in a language your library does not support? Yes to either, and it goes next door. No to both, and a shared library in your own process is cheaper, faster, and has one fewer thing that can fail."];
+  var CLIPS = ["8d4c274ef2ea981f", "72ba0e740c3833ec", "4331da3ab8631cf6", "6ba446f319cae6c5", "858de1cebf267a3f", "1741e5379ade086f", "8d2791b1dbd87fe4", "ee8e4f930c339e00", "1547e3c7b43b1548", "14b16a8f4386bbc5", "adabdf88d12361c0", "252902a9c1c79fb8"], FROM = "https://jk-boot-up.github.io/java-design-patterns-voices/amy/";
   var norm = function (s) { return String(s || "").replace(/\s+/g, " ").trim(); };
+  // "J D K" is written so for the voice. The page shows JDK.
+  var joined = function (s) { return norm(s).replace(/\b[A-Z](?: [A-Z]\b)+/g, function (m) { return m.replace(/ /g, ""); }); };
   var box = document.getElementById("narration") || document.querySelector(".narration");
   if (!box || !STEPS.length) return;
 
-  var pageOwnsAudio = !!document.getElementById("audio");
-  var current = null, step = -1, on = false;
-  try { on = localStorage.getItem("vk-narration") === "on"; } catch (e) {}
+  // An older page has a button and a note for its own clips. They stay in the page, silent and out of sight.
+  ["audio", "audio-note"].forEach(function (id) {
+    var old = document.getElementById(id);
+    if (!old) return;
+    old.style.display = "none";
+    old.addEventListener("click", function (e) { e.stopImmediatePropagation(); }, true);
+  });
+  var current = null, step = -1, on = true;
+  try { on = localStorage.getItem("vk-narration") !== "off"; } catch (e) {}
+  var amy = window.amySpeech || null, synth = amy || window.speechSynthesis || null, spoken = null, readUntil = 0;
+  var atHome = !/^https?:$/.test(location.protocol) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if (amy) amy.lazy = true;
 
   // Remember whichever clip the page (or this script) last started.
   var realPlay = HTMLMediaElement.prototype.play;
@@ -847,7 +864,33 @@ reset();
   };
 
   // Lets a page's Play button wait for the step's narration to finish.
-  window.vkSpeaking = function () { return !!(current && !current.paused && !current.ended); };
+  // A paused clip counts as well: the page must not run on without it.
+  // With the audio off it waits as long as reading the text takes.
+  window.vkSpeaking = function () {
+    return !!(current && !current.ended) || !!spoken || (!on && Date.now() < readUntil);
+  };
+
+  // A page that goes on after a fixed time does not know about the voice: its timers wait for the end of the step.
+  if (!false) {
+    var realTimeout = window.setTimeout, realClear = window.clearTimeout, realInterval = window.setInterval, held = {};
+    window.setTimeout = function (fn, ms) {
+      if (typeof fn !== "function" || !(ms >= 1000)) return realTimeout.apply(window, arguments);
+      var id = realTimeout.call(window, function check() {
+        if (window.vkSpeaking()) { held[id] = realTimeout.call(window, check, 200); return; }
+        delete held[id];
+        fn();
+      }, ms);
+      return id;
+    };
+    window.clearTimeout = function (id) {
+      if (held[id]) { realClear.call(window, held[id]); delete held[id]; }
+      realClear.call(window, id);
+    };
+    window.setInterval = function (fn, ms) {
+      if (typeof fn !== "function" || !(ms >= 1000)) return realInterval.apply(window, arguments);
+      return realInterval.call(window, function () { if (!window.vkSpeaking()) fn(); }, ms);
+    };
+  }
 
   var bar = document.querySelector(".controls") || box.parentNode;
   function button(id, text) {
@@ -856,37 +899,91 @@ reset();
     bar.appendChild(b);
     return b;
   }
-  var narrBtn = pageOwnsAudio ? null : button("vk-narration", "");
+  var narrBtn = button("vk-narration", "");
   var stepBtn = button("vk-step-audio", "");
+  var list = null;
+  if (amy) {
+    list = document.createElement("select");
+    list.id = "vk-voice";
+    list.setAttribute("aria-label", "Voice of the narration");
+    list.title = "Voice of the narration";
+    list.style.cssText = "font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:8px;padding:5px 8px;max-width:11em";
+    bar.appendChild(list);
+    var voices = function () {
+      var chosen = amy.chosen();
+      list.textContent = "";
+      amy.getVoices().forEach(function (v) {
+        var o = new Option(v.name, v.name, false, v === chosen || !!chosen && v.name === chosen.name);
+        o.style.color = "#0f172a"; o.style.background = "#fff";
+        list.appendChild(o);
+      });
+      if (step >= 0) amy.prepare(norm(STEPS[step]), 1);
+    };
+    list.addEventListener("change", function () {
+      var talking = !!spoken || !!(current && !current.ended && !current.paused);
+      amy.choose(amy.getVoices().filter(function (v) { return v.name === list.value; })[0]);
+      if (talking) { stop(); play(step); }
+    });
+    amy.onvoiceschanged = voices;
+  }
   var note = document.createElement("span");
   note.id = "vk-note";
   note.style.cssText = "color:#94a3b8;font-size:.8rem;margin-left:8px";
   bar.appendChild(note);
 
   function stepFor(text) {
-    var t = norm(text);
+    var t = joined(text);
     for (var i = 0; i < STEPS.length; i++) {
-      var s = norm(STEPS[i]);
+      var s = joined(STEPS[i]);
       if (s && t.indexOf(s.slice(0, 60)) !== -1) return i;
     }
     return -1;
   }
-  function stop() { if (current) { try { current.pause(); } catch (e) {} } current = null; label(); }
-  function play(i) {
+  function stop() {
+    if (current) { try { current.pause(); } catch (e) {} }
+    current = null;
+    if (spoken) { spoken = null; synth.cancel(); }
+    label();
+  }
+  // Amy or a voice of the computer, for a page whose clips are not there.
+  function speak(i) {
+    if (!synth) {
+      note.textContent = "Narration audio not found, and this browser has no voice of its own.";
+      return;
+    }
+    if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {      // no sound before the first click
+      note.textContent = "Click Play step to hear this step.";
+      return;
+    }
+    var u = amy ? { text: norm(STEPS[i]), voice: amy.chosen(), rate: 1 } : new SpeechSynthesisUtterance(norm(STEPS[i]));
+    if (amy) u.onstart = function () { if (i + 1 < STEPS.length) amy.prepare(norm(STEPS[i + 1]), 1); };
+    else { u.lang = "en-US"; u.rate = 0.85; }
+    u.onend = u.onerror = function () { if (spoken === u) { spoken = null; label(); } };
+    spoken = u;
+    note.textContent = "";
+    synth.cancel(); synth.resume(); synth.speak(u);
+    label();
+  }
+  function play(i, again) {
     if (i < 0) return;
-    var a = new Audio("audio-amy-slow/step-" + (i + 1) + ".m4a");
+    if (amy && !(amy.chosen() || {}).amy) return speak(i);                   // the recordings are Amy's
+    var own = "audio-amy-slow/step-" + (i + 1) + ".m4a", web = FROM + CLIPS[i] + ".m4a";
+    var a = new Audio(atHome === !again ? own : web);
     a.play().then(function () { note.textContent = ""; }, function (e) {
-      note.textContent = e && e.name === "NotAllowedError"
-        ? "Click Play step to hear this step."
-        : "Narration audio not found: run tools/videokit/videokit.sh animation <project>.";
+      if (current !== a) return;                 // stopped, or another step by now
+      if (e && e.name === "NotAllowedError") {
+        note.textContent = "Click Play step to hear this step.";
+        current = null;
+      } else { current = null; if (again) speak(i); else play(i, true); }
       label();
     });
   }
   function label() {
-    if (narrBtn) narrBtn.textContent = (on ? "🔊 Narration: on" : "🔇 Narration: off");
+    if (narrBtn) narrBtn.textContent = (on ? "🔊 Audio: on" : "🔇 Audio: off");
     if (narrBtn) narrBtn.setAttribute("aria-pressed", String(on));
-    var playing = current && !current.paused && !current.ended;
-    var paused = current && current.paused && !current.ended;
+    if (narrBtn) narrBtn.title = on ? "Turn the narration off" : "Turn the narration on";
+    var playing = spoken ? !synth.paused : current && !current.paused && !current.ended;
+    var paused = spoken ? synth.paused : current && current.paused && !current.ended;
     stepBtn.textContent = playing ? "⏸ Pause step" : paused ? "▶ Resume step" : "▶ Play step";
     stepBtn.disabled = step < 0;
   }
@@ -898,26 +995,47 @@ reset();
     label();
   });
   stepBtn.addEventListener("click", function () {
-    if (current && !current.ended) {
+    if (spoken) {
+      if (synth.paused) synth.resume(); else synth.pause();
+      setTimeout(label, 150);
+    } else if (current && !current.ended) {
       if (current.paused) current.play(); else current.pause();
     } else play(step);
   });
 
+  // The page's own Play / Pause button pauses and resumes the voice too.
+  var pagePlay = document.getElementById("play");
+  if (pagePlay) pagePlay.addEventListener("click", function () {
+    var pausing = /pause/i.test(pagePlay.textContent);
+    if (spoken) { if (pausing) synth.pause(); else synth.resume(); setTimeout(label, 150); }
+    else if (current && !current.ended && current.paused !== pausing) { if (pausing) current.pause(); else current.play(); }
+  }, true);
+
+  function tidy(node) {
+    [].forEach.call(node.childNodes, function (n) {
+      if (n.nodeType === 1) tidy(n);
+      else if (n.nodeType === 3 && /\b[A-Z] [A-Z]\b/.test(n.nodeValue)) n.nodeValue = n.nodeValue.replace(/\b[A-Z](?: [A-Z]\b)+/g, function (m) { return m.replace(/ /g, ""); });
+    });
+  }
   function changed() {
+    tidy(box);
     var i = stepFor(box.textContent);
     if (i === step) return;
     step = i;
     window.vkStep = i;
-    if (!window.vkQuiet && !pageOwnsAudio) { stop(); if (on) play(i); }
+    readUntil = i < 0 ? 0 : Date.now() + norm(STEPS[i]).split(" ").length * 330;
+    if (!window.vkQuiet) { stop(); if (on) play(i); }
     label();
     try { document.dispatchEvent(new CustomEvent("vk:step", { detail: i })); } catch (e) {}
   }
   // After a jump, speak the step that is now showing (if narration is on).
-  window.vkReplay = function () { if (!pageOwnsAudio) { stop(); if (on) play(step); } };
+  window.vkReplay = function () { stop(); if (on) play(step); };
   window.vkStepCount = STEPS.length;
   window.vkStepTexts = STEPS;
   new MutationObserver(changed).observe(box, { childList: true, subtree: true, characterData: true });
+  window.addEventListener("pagehide", stop);
   changed();
+  if (list) voices();
   label();
 })();
 </script>
@@ -927,7 +1045,8 @@ reset();
    It never reaches into a page's own code: it drives the page through its own
    Step and Reset buttons and reads which step is showing from the narration
    player (window.vkStep). It adds:
-     - a Light / Dim / Dark theme switch, remembered per viewer;
+     - a Light / Medium / Dark theme switch, remembered per viewer, and the
+       player's Audio on/off switch beside it;
      - a clickable timeline of the steps, a Back button and a progress bar;
      - Predict mode: before each step, the learner is asked what happens next;
      - keyboard control: arrows, space, R, N, 1-9;
@@ -964,7 +1083,7 @@ reset();
       "60a5fa": "#1d4ed8", "22d3ee": "#0e7490", "fde68a": "#92400e", "86efac": "#166534"
     }
   };
-  var LABELS = { light: "☀ Light", dim: "◐ Dim", dark: "☾ Dark" };
+  var LABELS = { light: "☀ Light", dim: "◐ Medium", dark: "☾ Dark" };
   var root = document.documentElement;
   var themeCss = document.createElement("style");
   themeCss.id = "vk-theme-vars";
@@ -994,9 +1113,9 @@ reset();
     "#vk-theme{display:inline-flex;border:1px solid var(--vk-334155,#334155);border-radius:999px;overflow:hidden}",
     "#vk-theme button{border:0;border-radius:0;background:transparent;color:var(--vk-94a3b8,#94a3b8);padding:6px 12px;font-size:.8rem;min-height:32px}",
     "#vk-theme button[aria-pressed=true]{background:var(--vk-7c3aed,#7c3aed);color:#fff}",
-    "#vk-predict{border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:32px}",
+    "#vk-predict,#vk-narration{border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:32px}",
     "html[data-vk-theme=light] button#play,html[data-vk-theme=light] button.primary,html[data-vk-theme=light] button.on{color:#fff!important}",
-    "#vk-predict[aria-pressed=true]{background:var(--vk-7c3aed,#7c3aed);border-color:var(--vk-7c3aed,#7c3aed);color:#fff}",
+    "#vk-predict[aria-pressed=true],#vk-narration[aria-pressed=true]{background:var(--vk-7c3aed,#7c3aed);border-color:var(--vk-7c3aed,#7c3aed);color:#fff}",
     "#vk-bar{height:4px;border-radius:4px;background:var(--vk-334155,#334155);margin:10px 0 0;overflow:hidden}",
     "#vk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--vk-7c3aed,#7c3aed),var(--vk-34d399,#34d399));transition:width .35s ease}",
     "#vk-timeline{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}",
@@ -1018,6 +1137,7 @@ reset();
     "#vk-all li a{color:var(--vk-e2e8f0,#e2e8f0);text-decoration:none;cursor:pointer}",
     "#vk-all li a:hover{text-decoration:underline}",
     "#vk-all li.here a{color:var(--vk-a78bfa,#a78bfa);font-weight:700}",
+    ".picture svg{max-height:58vh}",
     "button:focus-visible,#vk-all a:focus-visible{outline:3px solid var(--vk-a78bfa,#a78bfa);outline-offset:2px}",
     ".vk-flash{animation:vkFlash 1s ease-out}",
     "@keyframes vkFlash{0%{box-shadow:0 0 0 0 rgba(167,139,250,.9)}100%{box-shadow:0 0 0 14px rgba(167,139,250,0)}}",
@@ -1103,6 +1223,8 @@ reset();
   var predict = false;
   try { predict = localStorage.getItem("vk-predict") === "on"; } catch (e) {}
   top.appendChild(predictBtn);
+  var audioBtn = document.getElementById("vk-narration");
+  if (audioBtn) top.appendChild(audioBtn);
   top.appendChild(themeBox);
   var h1 = document.querySelector("h1");
   if (h1) h1.parentNode.insertBefore(top, h1);
@@ -1139,7 +1261,7 @@ reset();
   var keys = document.createElement("p");
   keys.id = "vk-keys";
   keys.innerHTML = "Keys: <kbd>→</kbd> next · <kbd>←</kbd> back · <kbd>Space</kbd> play/pause · " +
-    "<kbd>1</kbd>–<kbd>9</kbd> jump · <kbd>R</kbd> reset · <kbd>N</kbd> narration · <kbd>P</kbd> predict";
+    "<kbd>1</kbd>–<kbd>9</kbd> jump · <kbd>R</kbd> reset · <kbd>N</kbd> audio on/off · <kbd>P</kbd> predict";
   var controls = nextBtn.parentNode;
   controls.parentNode.insertBefore(keys, controls.nextSibling);
 
@@ -1193,19 +1315,22 @@ reset();
   }, true);
 
   // ---------- keyboard ----------
-  document.addEventListener("keydown", function (e) {
+  // Before the page's own keys, or one press would count twice.
+  window.addEventListener("keydown", function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     var t = e.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
     var k = e.key;
+    if (t && t.closest && t.closest("#pl") && (k === " " || k === "Enter")) return;      // a button of the player
+    if (/^(Arrow(Right|Left)| |[rRnNpP1-9]|Home)$/.test(k)) e.stopImmediatePropagation();
     if (k === "ArrowRight") { e.preventDefault(); if (card) { hidePredict(); passOnce = true; } nextBtn.click(); }
     else if (k === "ArrowLeft") { e.preventDefault(); hidePredict(); jump(current() - 1); }
-    else if (k === " " && playBtn && !(t && t.tagName === "BUTTON")) { e.preventDefault(); playBtn.click(); }
+    else if (k === " " && playBtn && !(t && t.tagName === "BUTTON")) { e.preventDefault(); (document.getElementById("pl-play") || playBtn).click(); }
     else if (k === "r" || k === "R" || k === "Home") { hidePredict(); resetBtn.click(); }
     else if (k === "n" || k === "N") { var nb = document.getElementById("vk-narration") || document.getElementById("audio"); if (nb) nb.click(); }
     else if (k === "p" || k === "P") setPredict(!predict);
     else if (/^[1-9]$/.test(k) && +k <= N) { hidePredict(); jump(+k - 1); }
-  });
+  }, true);
 
   // ---------- show what changed ----------
   var stage = document.querySelector(".stage") || document.body;
